@@ -1,0 +1,430 @@
+tenho esse cdigo e esse endereço cadastrado deveria aparecer o cadastrado via banco de dados   <!-- PASSO 8: ENDEREÇO -->
+                <section id="step-endereco" class="step-panel">
+                    <h2 class="step-title">Endereço de entrega</h2>
+                    <p class="step-hint">Atendemos apenas Guarapari/ES. Informe seu endereço para entrega.</p>
+                    <div class="option-tabs">
+                        <button class="option-tab active" id="tab-addr-list">Endereço cadastrado</button>
+                        <button class="option-tab" id="tab-addr-new">Cadastrar novo</button>
+                    </div>
+                    <div class="endereco-content">
+                        <div class="endereco-loader hidden">
+                            <p class="step-hint">Digite seu telefone para carregar endereços cadastrados:</p>
+                            <input type="tel" id="telefone-endereco" class="form-control" placeholder="(11) 99999-9999" oninput="window.cardapioApp?.buscarEnderecosPorTelefone(this.value)" />
+                        </div>
+                        <div class="enderecos-list"></div>
+                        <div class="endereco-form hidden">
+                            <div class="form-grid">
+                                <input type="text" id="cep" class="form-control" placeholder="CEP" oninput="window.cardapioApp?.formatarCEP(this)" />
+                                <input type="text" id="logradouro" class="form-control" placeholder="Logradouro" />
+                                <input type="text" id="numero" class="form-control" placeholder="Número" />
+                                <input type="text" id="complemento" class="form-control" placeholder="Complemento (opcional)" />
+                                <input type="text" id="bairro" class="form-control" placeholder="Bairro" oninput="window.cardapioApp?.buscarTaxaBairro(this.value)" />
+                                <div id="bairro-suggestions" class="autocomplete"></div>
+                                <div id="taxa-info" class="taxa-info"></div>
+                            </div>
+                            <div class="form-actions">
+                                <button class="btn btn-secondary btn-back">Voltar</button>
+                                <button id="btn-salvar-endereco" class="btn btn-success">Salvar Endereço</button>
+                                <button id="btn-skip-endereco" class="btn btn-primary">Usar este endereço</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+O ChatGPT disse:
+
+Para o endereço cadastrado no banco aparecer na área:
+
+<div class="enderecos-list"></div>
+
+
+você precisa garantir três pontos essenciais:
+
+✅ 1. O método buscarEnderecosPorTelefone() está sendo chamado?
+
+No seu HTML, o carregamento dos endereços só ocorre quando o usuário digita um telefone:
+
+oninput="window.cardapioApp?.buscarEnderecosPorTelefone(this.value)"
+
+
+Isso só funciona se:
+
+O telefone estiver sendo digitado neste campo específico
+
+O método realmente existir no objeto window.cardapioApp
+
+O método fizer uma requisição ao backend e preencher .enderecos-list
+
+Se você quer carregar automaticamente (por exemplo, após login), precisa chamar assim:
+
+window.cardapioApp.buscarEnderecosPorTelefone(telefoneDoUsuario);
+
+✅ 2. O método está atualizando o HTML da lista?
+
+Ele deve preencher algo assim:
+
+document.querySelector('.enderecos-list').innerHTML = enderecos.map(e => `
+    <div class="endereco-item">
+        <p>${e.logradouro}, ${e.numero} - ${e.bairro}</p>
+        <button class="usar-endereco" data-id="${e.id}">Usar este endereço</button>
+    </div>
+`).join('');
+
+
+Se a lista fica vazia, pode ser:
+
+O método não escreve nada em .enderecos-list
+
+Os endereços não estão chegando do backend
+
+A div está oculta via CSS
+
+✅ 3. Sua tab "Endereço cadastrado" usa CSS para exibir o conteúdo correto
+
+Atualmente:
+
+<button class="option-tab active" id="tab-addr-list">Endereço cadastrado</button>
+<button class="option-tab" id="tab-addr-new">Cadastrar novo</button>
+
+
+Porém o HTML dos dois modos está aqui:
+
+Lista de endereços → .enderecos-list
+
+Formulário novo → .endereco-form
+
+Se você nunca remove a classe hidden da .enderecos-list, ela não aparece.
+
+Certifique-se que o JS faz algo assim:
+
+document.querySelector('.enderecos-list').classList.remove('hidden');
+document.querySelector('.endereco-form').classList.add('hidden');
+
+❗ Possível causa comum
+
+Muitas vezes, o problema é este:
+
+💥 A div .enderecos-list começa vazia e nada a preenche porque o método só roda ao digitar telefone — mas o telefone já está salvo no sistema.
+
+Se é isso que acontece, basta chamar automaticamente:
+
+window.addEventListener('DOMContentLoaded', () => {
+   const tel = window.cardapioApp?.telefoneDoCliente;
+   if(tel) window.cardapioApp.buscarEnderecosPorTelefone(tel);
+});
+
+📌 Se quiser, envie o JS do método:
+buscarEnderecosPorTelefone()
+
+
+E eu verifico exatamente por que o endereço não aparece.
+
+Você disse:
+se voce reparar, no cadastro ja tem o endereço 
+O ChatGPT disse:
+
+Entendi exatamente o problema agora 👇
+
+➡️ O endereço já é cadastrado na etapa de “Cadastro de Cliente” (como mostra sua imagem).
+➡️ Mas na etapa do pedido (Endereço cadastrado) ele NÃO aparece automaticamente.
+
+👉 Isso significa que o sistema está esperando que o cliente DIGITE o telefone novamente para então buscar o endereço — mas você quer que ele já carregue o endereço que foi cadastrado anteriormente, sem pedir o telefone.
+
+✅ POR QUE O ENDEREÇO NÃO APARECE NA TELA DO PEDIDO?
+
+Porque no seu HTML, o carregamento só ocorre ao digitar telefone:
+
+oninput="window.cardapioApp?.buscarEnderecosPorTelefone(this.value)"
+
+
+Ou seja:
+📌 Nenhum telefone = nenhuma busca = nenhuma lista de endereços carregada
+
+E provavelmente o campo .enderecos-list está assim:
+
+<div class="enderecos-list"></div>
+
+
+➡️ E nunca é preenchido automaticamente.
+
+✅ COMO CORRIGIR — CARREGAR O ENDEREÇO AUTOMATICAMENTE
+👉 Se você já tem o telefone do cliente armazenado (ex: no localStorage ou no banco após login)
+
+então basta chamar o método assim que a etapa “Endereço” for aberta.
+
+Exemplo de solução (mais usada):
+window.addEventListener('DOMContentLoaded', () => {
+    const cliente = JSON.parse(localStorage.getItem('cliente'));
+    if (cliente?.telefone) {
+        window.cardapioApp.buscarEnderecosPorTelefone(cliente.telefone);
+    }
+});
+
+✅ GARANTIR EXIBIÇÃO DO MODO “Endereço cadastrado”
+
+Antes de exibir os resultados:
+
+document.querySelector('.enderecos-list').classList.remove('hidden');
+document.querySelector('.endereco-form').classList.add('hidden');
+
+📌 IMPORTANTE
+
+Quero verificar se você já está salvando o cliente no localStorage ou algum objeto JS.
+Se sim, preciso saber onde está guardando o telefone.
+
+Me envie:
+
+O trecho que salva o cliente após o cadastro (JS)
+
+Sua função buscarEnderecosPorTelefone()
+
+Com isso, eu resolvo definitivamente a integração entre cadastro → pedido.
+
+Você disse:
+tenho um db mas ele nao esta sendo preenchido no cadastro  
+O ChatGPT disse:
+
+Agora ficou claríssimo o problema.
+Na imagem do phpMyAdmin, sua tabela enderecos está vazia.
+
+➡️ Ou seja:
+✅ O cliente preenche o endereço no formulário
+❌ Mas o backend NÃO está salvando esse endereço no banco.
+
+Por isso o endereço não aparece no pedido, porque não existe nada na tabela.
+
+✅ O QUE ISSO SIGNIFICA?
+
+Seu formulário de cadastro não está enviando o endereço para o backend, ou o backend não está inserindo no banco.
+
+O problema pode estar em 3 lugares:
+
+🟥 1 — O formulário não envia o endereço ao backend
+
+Exemplo: o fetch() envia apenas nome e telefone, mas não envia:
+
+logradouro
+
+número
+
+bairro
+
+cidade
+
+estado
+
+cep
+
+🟥 2 — O backend (PHP, Node etc.) recebe mas não insere no banco
+
+Exemplo: sua rota está assim:
+
+INSERT INTO usuarios (nome, telefone) VALUES (?, ?)
+
+
+E nenhum INSERT é feito na tabela enderecos.
+
+🟥 3 — A modelagem pode estar esperando usuario_id
+
+E talvez o endereço só pode ser salvo após criar o usuário.
+
+Na sua tabela:
+
+id | usuario_id | apelido | logradouro | numero | complemento | bairro | cidade | estado | cep | padrao | criado_em
+
+
+👉 Note o campo usuario_id
+Isso significa que o endereço precisa estar vinculado ao usuário.
+
+Se o backend não faz isso:
+
+Cadastra o usuário
+
+Pega o id do usuário cadastrado
+
+Insere o endereço com esse usuario_id
+
+➡️ Então o endereço nunca será salvo.
+
+✅ PRECISO VER SEU CÓDIGO DO BACKEND
+
+Para resolver 100% agora, preciso ver:
+
+📌 O arquivo que recebe o cadastro do cliente (PHP, API, Node, o que for)
+
+– O código responsável por salvar o cliente
+– O código responsável por salvar o endereço (se existir)
+
+Provavelmente algo assim:
+
+cadastrar_usuario.php
+cadastro_controller.php
+UserController.php
+
+
+Ou talvez na API:
+
+POST /usuarios
+POST /enderecos
+
+🎯 Enquanto isso, te adianto o fluxo CORRETO:
+✔ 1. Salvar usuário:
+INSERT INTO usuarios (nome, telefone) VALUES (?, ?)
+
+
+➡️ pegar o id gerado:
+
+$usuario_id = $pdo->lastInsertId();
+
+✔ 2. Salvar endereço:
+INSERT INTO enderecos (usuario_id, logradouro, numero, bairro, cidade, estado, cep)
+VALUES (?, ?, ?, ?, ?, ?, ?)
+
+📌 ME ENVIE O CÓDIGO RESPONSÁVEL PELO CADASTRO
+
+Assim eu corrijo exatamente onde está falhando.
+
+Pode mandar:
+
+O arquivo PHP
+
+Ou o endpoint Node.js
+
+Ou o fetch() JavaScript que envia os dados
+
+👉 Sem isso não tem como o banco receber o endereço.
+
+Você disse:
+deu isso, usuario ja cadastrado mas nao aparece em nenhum banco de dados nenhuma tabela tem 
+O ChatGPT disse:
+
+Beleza, agora descobrimos onde está o verdadeiro problema:
+
+🚨 O sistema diz “telefone já cadastrado”, mas NÃO existe nenhum registro no banco.
+
+👉 Isso só pode significar uma das três situações abaixo (todas comuns):
+
+✅ 1 — Você está olhando o banco ERRADO
+
+Seu phpMyAdmin mostra:
+
+f36d2f13_PizzariaSaoPaulo
+
+
+Mas o backend pode estar usando outro banco, como:
+
+pizzaria
+
+pizzariasapao
+
+pizzaria_prod
+
+pizzaria_sistema
+
+pizzaria_vps
+
+f36d2f13_pizzaria (sem "SãoPaulo")
+
+Ou está conectado em outro host:
+
+localhost
+
+127.0.0.1
+
+docker
+
+mariadb
+
+db
+
+ou outro container
+
+📌 Se o backend estiver usando outro banco, você nunca verá nada no phpMyAdmin que está olhando agora.
+
+✅ 2 — O backend está dando erro no INSERT e não mostra
+
+Exemplo:
+Falta campo obrigatório, ou nome da coluna está diferente, e o código só retorna:
+
+"telefone já cadastrado"
+
+mas na verdade falhou antes.
+
+✅ 3 — O backend está apenas consultando, mas NÃO inserindo usuário
+
+Pode acontecer isso:
+
+✔ Verifica telefone
+SELECT * FROM usuarios WHERE telefone = ?
+
+
+Se retorna 0 → deveria cadastrar.
+
+Mas seu backend:
+
+❌ Ou não está fazendo o INSERT
+❌ Ou está inserindo em outra tabela
+❌ Ou está inserindo em outro banco
+❌ Ou está sendo bloqueado por erro silencioso
+
+📌 PARA RESOLVER, EU PRECISO VER ESTE ARQUIVO:
+
+O arquivo da API que recebe o cadastro, geralmente:
+
+cadastro.php
+create_user.php
+register.php
+UsuarioController.php
+usuarios.js
+usuariosService.php
+
+
+Ou a rota:
+
+POST /api/usuarios
+POST /cadastro
+
+
+SEM ver esse código, não tem como saber onde está falhando.
+
+✔ Me envie APENAS duas coisas:
+1️⃣ O código do endpoint que salva o usuário
+
+(php, node, laravel, etc.)
+
+2️⃣ A requisição que o front envia
+
+(fetch, axios etc.)
+
+Assim:
+
+Eu digo se está salvo no banco errado
+
+Ou se o INSERT está errado
+
+Ou se a conexão usa outro database
+
+Ou se o erro de “telefone duplicado” está incorreto
+
+🔎 Quer testar rápido se o backend usa outro banco?
+
+Crie um arquivo PHP chamado test-db.php:
+
+<?php
+phpinfo();
+
+
+Acesse:
+
+https://pizzariasopauloes.com/test-db.php
+
+
+E procure por:
+
+mysqli.default_host
+mysqli.default_user
+mysqli.default_db
+
+
+Isso revela qual banco REAL seu sistema está usando.
+
+👉 Me manda o arquivo do backend e resolvo isso em 5 minutos.

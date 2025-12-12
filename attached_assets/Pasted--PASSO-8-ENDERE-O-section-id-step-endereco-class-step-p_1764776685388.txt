@@ -1,0 +1,32 @@
+  <!-- PASSO 8: ENDEREÇO -->
+                <section id="step-endereco" class="step-panel">
+                    <h2 class="step-title">Endereço de entrega</h2>
+                    <p class="step-hint">Atendemos apenas Guarapari/ES. Informe seu endereço para entrega.</p>
+                    <div class="option-tabs">
+                        <button class="option-tab active" id="tab-addr-list">Endereço cadastrado</button>
+                        <button class="option-tab" id="tab-addr-new">Cadastrar novo</button>
+                    </div>
+                    <div class="endereco-content">
+                        <div class="endereco-loader hidden">
+                            <p class="step-hint">Digite seu telefone para carregar endereços cadastrados:</p>
+                            <input type="tel" id="telefone-endereco" class="form-control" placeholder="(11) 99999-9999" oninput="window.cardapioApp?.buscarEnderecosPorTelefone(this.value)" />
+                        </div>
+                        <div class="enderecos-list"></div>
+                        <div class="endereco-form hidden">
+                            <div class="form-grid">
+                                <input type="text" id="cep" class="form-control" placeholder="CEP" oninput="window.cardapioApp?.formatarCEP(this)" />
+                                <input type="text" id="logradouro" class="form-control" placeholder="Logradouro" />
+                                <input type="text" id="numero" class="form-control" placeholder="Número" />
+                                <input type="text" id="complemento" class="form-control" placeholder="Complemento (opcional)" />
+                                <input type="text" id="bairro" class="form-control" placeholder="Bairro" oninput="window.cardapioApp?.buscarTaxaBairro(this.value)" />
+                                <div id="bairro-suggestions" class="autocomplete"></div>
+                                <div id="taxa-info" class="taxa-info"></div>
+                            </div>
+                            <div class="form-actions">
+                                <button class="btn btn-secondary btn-back">Voltar</button>
+                                <button id="btn-salvar-endereco" class="btn btn-success">Salvar Endereço</button>
+                                <button id="btn-skip-endereco" class="btn btn-primary">Usar este endereço</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>

@@ -1,0 +1,58 @@
+<fieldset class="form-fieldset">
+                    <legend class="fieldset-legend">
+                        <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                        Endereço para Entrega
+                    </legend>
+                    
+                    <!-- Rua e Número -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="register-street" class="form-label">
+                                <i class="fa-solid fa-road" aria-hidden="true"></i>
+                                Rua/Avenida:
+                            </label>
+                            <input type="text" id="register-street" name="street" class="form-input" placeholder="Ex: Rua das Pizzas" autocomplete="address-line1" required="" aria-describedby="register-street-error" minlength="3">
+                            <span class="error-message" id="register-street-error" role="alert"></span>
+                        </div>
+                        
+                        <div class="form-group form-group-small">
+                            <label for="register-number" class="form-label">
+                                <i class="fa-solid fa-hashtag" aria-hidden="true"></i>
+                                Número:
+                            </label>
+                            <input type="text" id="register-number" name="number" class="form-input" placeholder="123A" autocomplete="address-line2" required="" aria-describedby="register-number-error" maxlength="10">
+                            <span class="error-message" id="register-number-error" role="alert"></span>
+                        </div>
+                    </div>
+                    
+                    <!-- Bairro e CEP -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="register-neighborhood" class="form-label">
+                                <i class="fa-solid fa-city" aria-hidden="true"></i>
+                                Bairro:
+                            </label>
+                            <input type="text" id="register-neighborhood" name="neighborhood" class="form-input" placeholder="Ex: Centro" autocomplete="address-level2" required="" aria-describedby="register-neighborhood-error" minlength="3">
+                            <span class="error-message" id="register-neighborhood-error" role="alert"></span>
+                        </div>
+                        
+                        <div class="form-group form-group-medium">
+                            <label for="register-cep" class="form-label">
+                                <i class="fa-solid fa-map-pin" aria-hidden="true"></i>
+                                CEP:
+                            </label>
+                            <input type="text" id="register-cep" name="cep" class="form-input" placeholder="00000-000" autocomplete="postal-code" inputmode="numeric" pattern="\d{5}-\d{3}" required="" aria-invalid="false" aria-describedby="register-cep-error" data-mask="cep" maxlength="9">
+                            <span class="error-message" id="register-cep-error" role="alert"></span>
+                        </div>
+                    </div>
+                    
+                    <!-- Ponto de Referência -->
+                    <div class="form-group">
+                        <label for="register-reference" class="form-label">
+                            <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
+                            Ponto de Referência (opcional):
+                        </label>
+                        <input type="text" id="register-reference" name="reference" class="form-input" placeholder="Ex: Próximo ao mercado, portão azul..." maxlength="200">
+                    </div>
+                    
+                </fieldset>

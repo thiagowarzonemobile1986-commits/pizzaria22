@@ -1,0 +1,51 @@
+modules = ["php-8.2", "nodejs-20", "web", "postgresql-16"]
+[agent]
+expertMode = true
+
+[nix]
+channel = "stable-25_05"
+packages = ["php82Extensions.pgsql", "php82Extensions.pdo_pgsql"]
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Pizzaria Server"
+
+[[workflows.workflow]]
+name = "Pizzaria Server"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "php -S 0.0.0.0:5000"
+waitForPort = 5000
+
+[workflows.workflow.metadata]
+outputType = "webview"
+
+[[ports]]
+localPort = 5000
+externalPort = 80
+
+[[ports]]
+localPort = 43821
+externalPort = 3000
+
+[userenv]
+
+[userenv.shared]
+APP_ENV = "development"
+DB_TYPE = "mysql"
+PIZZARIA_NOME = "Pizzaria São Paulo"
+PIZZARIA_CIDADE = "Guarapari"
+PIZZARIA_UF = "ES"
+DB_MYSQL_PORT = "3306"
+DB_MYSQL_DATABASE = "f36d2f13_PizzariaSaoPaulo"
+DB_MYSQL_USERNAME = "f36d2f13_AdmPizzariaSaoPaulo"
